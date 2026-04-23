@@ -62,16 +62,7 @@ from gopygo.enums import Token
 
 
 def flatten(p):
-    new = []
-    try:
-        for i in p:
-            if isinstance(i, tuple):
-                new += i
-            else:
-                new.append(i)
-    except TypeError:
-        new.append(p)
-    return tuple(new)
+    pass
 
 
 class GoLexer(Lexer):
@@ -257,10 +248,7 @@ class GoParser(Parser):
         'line'
     )
     def start(self, p):
-        if isinstance(p.line, tuple) and len(p.line) == 1:
-            return p.line[0]
-        else:
-            return p.line
+        pass
 
     @_(
         'package NEWLINE line',
@@ -276,23 +264,11 @@ class GoParser(Parser):
         'stmt'
     )
     def line(self, p):
-        if isinstance(p[0], Package):
-            file = File(p[0])
-            if len(p) > 2:
-                for i in p.line:
-                    file.decls.append(i)
-            return file
-        else:
-            if isinstance(p[0], Comment):
-                p[0].text += '\n'
-            if len(p) > 1:
-                return tuple(filter(lambda x: x!= '\n', flatten(p)))
-            else:
-                return p[0]
+        pass
 
     @_('PACKAGE IDENT')
     def package(self, p):
-        return Package(p.IDENT)
+        pass
 
     @_(
         'IMPORT STRING_LITERAL',
@@ -304,22 +280,7 @@ class GoParser(Parser):
         'IMPORT LPAREN NEWLINE _import_list RPAREN',
     )
     def _import(self, p):
-        if hasattr(p, 'STRING_LITERAL'):
-            ident = None
-            if hasattr(p, 'IDENT'):
-                ident = p.IDENT
-            elif hasattr(p, 'PERIOD'):
-                ident = p.PERIOD
-
-            return GenDecl(
-                p[0],
-                [ImportSpec(ident, BasicLit(Token.STRING, p.STRING_LITERAL[1:-1]))]
-            )
-        else:
-            return GenDecl(
-                p[0],
-                p._import_list
-            )
+        pass
 
     @_(
         'STRING_LITERAL',
@@ -336,41 +297,29 @@ class GoParser(Parser):
         'PERIOD STRING_LITERAL NEWLINE _import_list'
     )
     def _import_list(self, p):
-        ident = None
-        if hasattr(p, 'IDENT'):
-            ident = p.IDENT
-        elif hasattr(p, 'PERIOD'):
-            ident = p.PERIOD
-
-        if hasattr(p, '_import_list'):
-            return [ImportSpec(ident, BasicLit(Token.STRING, p.STRING_LITERAL[1:-1]))] + p._import_list
-        else:
-            return [ImportSpec(ident, BasicLit(Token.STRING, p.STRING_LITERAL[1:-1]))]
+        pass
 
     @_('FUNC IDENT func_type block_stmt')
     def func_decl(self, p):
-        return FuncDecl(p.IDENT, p.func_type, p.block_stmt)
+        pass
 
     @_('FUNC func_type block_stmt')
     def func_lit(self, p):
-        return FuncLit(p.func_type, p.block_stmt)
+        pass
 
     @_(
         'func_lit',
         'func_lit COMMA func_lits',
     )
     def func_lits(self, p):
-        if hasattr(p, 'func_lits'):
-            return [p.func_lit] + p.func_lits
-        else:
-            return [p.func_lit]
+        pass
 
     @_(
         'LPAREN field_list RPAREN field_list',
         'LPAREN field_list RPAREN LPAREN field_list RPAREN'
     )
     def func_type(self, p):
-        return FuncType(p.field_list0, p.field_list1)
+        pass
 
     @_(
         '',
@@ -379,12 +328,7 @@ class GoParser(Parser):
         'field NEWLINE field_list'
     )
     def field_list(self, p):
-        if len(p) > 2:
-            return FieldList([p.field] + p.field_list.list)
-        elif len(p) == 1:
-            return FieldList([p.field])
-        else:
-            return FieldList([])
+        pass
 
     @_(
         '_type',
@@ -413,33 +357,7 @@ class GoParser(Parser):
         'IDENT LPAREN RPAREN ELLIPSIS MUL expr',
     )
     def field(self, p):
-        _type = None
-        if not hasattr(p, '_type'):
-            _type = StarExpr(p.expr)
-        else:
-            _type = StarExpr(p._type) if hasattr(p, 'MUL') else p._type
-
-        if hasattr(p, 'LPAREN'):
-            name = None
-            if hasattr(p, 'IDENT'):
-                name = p.IDENT
-            return Field(
-                name,
-                FuncType(
-                    FieldList([]),
-                    FieldList([
-                        Field(None, _type)
-                    ])
-                )
-            )
-
-        if hasattr(p, 'ELLIPSIS'):
-            _type = Ellipsis(_type)
-
-        if (hasattr(p, '_type') or hasattr(p, 'expr')) and hasattr(p, 'IDENT'):
-            return Field(p.IDENT, _type)
-        else:
-            return Field(None, _type)
+        pass
 
     @_(
         'LBRACE stmts RBRACE',
@@ -448,20 +366,14 @@ class GoParser(Parser):
         'LBRACE NEWLINE case_clause_list RBRACE',
     )
     def block_stmt(self, p):
-        if hasattr(p, 'stmts'):
-            return BlockStmt(p.stmts)
-        elif hasattr(p, 'case_clause_list'):
-            return BlockStmt(p.case_clause_list)
+        pass
 
     @_(
         'case_clause',
         'case_clause case_clause_list',
     )
     def case_clause_list(self, p):
-        if len(p) > 1:
-            return [p.case_clause] + p.case_clause_list
-        else:
-            return [p.case_clause]
+        pass
 
     @_(
         'stmt',
@@ -469,29 +381,22 @@ class GoParser(Parser):
         'NEWLINE stmts'
     )
     def stmts(self, p):
-        if p[0] == '\n':
-            return p.stmts
-        elif len(p) > 1:
-            if isinstance(p.stmt, LabeledStmt) and p.stmt.label == 'default':
-                return [CaseClause([], p.stmts)]
-            return [p.stmt] + p.stmts
-        else:
-            return [p.stmt]
+        pass
 
     @_(
         'expr',
         'expr NEWLINE'
     )
     def stmt(self, p):
-        return ExprStmt(p.expr)
+        pass
 
     @_('COMMENT')
     def comment(self, p):
-        return Comment(p.COMMENT[2:].lstrip().rstrip())
+        pass
 
     @_('call_expr')
     def expr(self, p):
-        return p.call_expr
+        pass
 
     @_(
         'selector_expr LPAREN args RPAREN',
@@ -502,12 +407,11 @@ class GoParser(Parser):
         '_type LPAREN args ELLIPSIS RPAREN',
     )
     def call_expr(self, p):
-        ellipsis = True if hasattr(p, 'ELLIPSIS') else False
-        return CallExpr(p[0], p.args, ellipsis=ellipsis)
+        pass
 
     @_('selector_expr')
     def expr(self, p):
-        return p.selector_expr
+        pass
 
     @_(
         'IDENT PERIOD IDENT',
@@ -515,7 +419,7 @@ class GoParser(Parser):
         'call_expr PERIOD IDENT'
     )
     def selector_expr(self, p):
-        return SelectorExpr(p[0], p[2])
+        pass
 
     @_(
         'IDENT PERIOD LPAREN expr RPAREN',
@@ -524,35 +428,34 @@ class GoParser(Parser):
         'expr PERIOD LPAREN TYPE RPAREN',
     )
     def expr(self, p):
-        _type = p[3] if p[3] != GoLexer.TYPE else None
-        return TypeAssertExpr(p[0], p[3])
+        pass
 
     @_('comment')
     def expr(self, p):
-        return p.comment
+        pass
 
     @_(
         'assign_stmt NEWLINE',
         'assign_stmt'
     )
     def stmt(self, p):
-        return p.assign_stmt
+        pass
 
     @_('for_stmt NEWLINE')
     def stmt(self, p):
-        return p.for_stmt
+        pass
 
     @_('range_stmt NEWLINE')
     def stmt(self, p):
-        return p.range_stmt
+        pass
 
     @_('if_stmt NEWLINE')
     def stmt(self, p):
-        return p.if_stmt
+        pass
 
     @_('switch_stmt NEWLINE')
     def stmt(self, p):
-        return p.switch_stmt
+        pass
 
     @_(
         'expr DEFINE expr',
@@ -570,7 +473,7 @@ class GoParser(Parser):
         'expr SHR_ASSIGN expr',
     )
     def assign_stmt(self, p):
-        return AssignStmt(p.expr0, p[1], p.expr1)
+        pass
 
     @_(
         'FOR block_stmt',
@@ -578,12 +481,7 @@ class GoParser(Parser):
         'FOR stmt SEMICOLON expr SEMICOLON stmt block_stmt'
     )
     def for_stmt(self, p):
-        if len(p) == 2:
-            return ForStmt(p.block_stmt)
-        elif len(p) == 3:
-            return ForStmt(p.block_stmt, cond=p.expr)
-        else:
-            return ForStmt(p.block_stmt, init=p.stmt0, cond=p.expr, post=p.stmt1)
+        pass
 
     @_(
         'FOR RANGE expr block_stmt',
@@ -593,19 +491,7 @@ class GoParser(Parser):
         'FOR expr COMMA expr ASSIGN RANGE expr block_stmt',
     )
     def range_stmt(self, p):
-        tok = Token.ILLEGAL
-        if hasattr(p, 'DEFINE'):
-            tok = p.DEFINE
-        elif hasattr(p, 'ASSIGN'):
-            tok = p.ASSIGN
-
-        if tok == Token.ILLEGAL:
-            return RangeStmt(None, None, tok, p.expr, p.block_stmt)
-
-        if hasattr(p, 'COMMA'):
-            return RangeStmt(p.expr0, p.expr1, tok, p.expr2, p.block_stmt)
-        else:
-            return RangeStmt(p.expr0, None, tok, p.expr1, p.block_stmt)
+        pass
 
     @_(
         'IF expr block_stmt',
@@ -616,16 +502,7 @@ class GoParser(Parser):
         'IF stmt SEMICOLON expr block_stmt ELSE if_stmt'
     )
     def if_stmt(self, p):
-        init = p.stmt if hasattr(p, 'stmt') else None
-        cond = p.expr
-        body = p.block_stmt0 if hasattr(p, 'block_stmt0') else p.block_stmt
-        _else = p[-1] if hasattr(p, 'ELSE') else None
-        return IfStmt(
-            cond,
-            body,
-            init=init,
-            _else=_else
-        )
+        pass
 
     @_(
         'SWITCH block_stmt',
@@ -634,13 +511,7 @@ class GoParser(Parser):
         'SWITCH stmt SEMICOLON expr block_stmt'
     )
     def switch_stmt(self, p):
-        init = p.stmt if hasattr(p, 'stmt') else None
-        tag = p.expr if hasattr(p, 'expr') else None
-        return SwitchStmt(
-            p.block_stmt,
-            init=init,
-            tag=tag
-        )
+        pass
 
     @_(
         'CASE expr COLON NEWLINE stmts',
@@ -648,29 +519,21 @@ class GoParser(Parser):
         'DEFAULT COLON NEWLINE stmts',
     )
     def case_clause(self, p):
-        expr = p.expr if hasattr(p, 'expr') else []
-        _type_list = p._type_list if hasattr(p, '_type_list') else []
-        expr = [expr] if not isinstance(expr, list) else expr
-        _type_list = [_type_list] if not isinstance(_type_list, list) else _type_list
-        expr += _type_list
-        return CaseClause(expr, p.stmts)
+        pass
 
     @_(
         '_type',
         '_type COMMA _type_list',
     )
     def _type_list(self, p):
-        if len(p) > 1:
-            return [p._type] + p._type_list
-        else:
-            return [p._type]
+        pass
 
     @_(
         'RETURN args NEWLINE',
         'RETURN func_lits NEWLINE'
     )
     def stmt(self, p):
-        return ReturnStmt(p[1])
+        pass
 
     @_(
         'TYPE IDENT STRUCT LBRACE field_list RBRACE NEWLINE',
@@ -687,30 +550,7 @@ class GoParser(Parser):
         'TYPE value_spec NEWLINE',
     )
     def stmt(self, p):
-        if hasattr(p, 'IDENT'):
-            _type = None
-            if hasattr(p, 'INTERFACE'):
-                _type = InterfaceType(p.field_list, False)
-            else:
-                _type = StructType(p.field_list, False)
-            return DeclStmt(
-                GenDecl(
-                    p[0],
-                    [
-                        TypeSpec(
-                            p.IDENT,
-                            _type
-                        )
-                    ]
-                )
-            )
-        else:
-            return DeclStmt(
-                GenDecl(
-                    p[0],
-                    [p.value_spec]
-                )
-            )
+        pass
 
     @_(
         'BREAK NEWLINE',
@@ -719,16 +559,13 @@ class GoParser(Parser):
         'FALLTHROUGH NEWLINE'
     )
     def stmt(self, p):
-        if hasattr(p, 'GOTO'):
-            return BranchStmt(p.GOTO, p.IDENT)
-        else:
-            return BranchStmt(p[0])
+        pass
 
     @_(
         'IDENT COLON'
     )
     def stmt(self, p):
-        return LabeledStmt(p.IDENT)
+        pass
 
     @_(
         '',
@@ -738,12 +575,7 @@ class GoParser(Parser):
         'TYPE COMMA args',
     )
     def args(self, p):
-        if len(p) > 2:
-            return [p[0]] + p[2]
-        elif len(p) == 1:
-            return [p[0]]
-        else:
-            return []
+        pass
 
     @_(
         'BOOL',
@@ -767,7 +599,7 @@ class GoParser(Parser):
         'STRING',
     )
     def _type(self, p):
-        return p[0]
+        pass
 
     @_(
         'IDENT COMMA value_spec array_type ASSIGN expr',
@@ -783,21 +615,7 @@ class GoParser(Parser):
         'IDENT _type',
     )
     def value_spec(self, p):
-        values = []
-        if hasattr(p, 'ASSIGN'):
-            values = p.expr
-        values = [values] if not isinstance(values, list) else values
-
-        if hasattr(p, 'value_spec'):
-            values += p.value_spec.values
-            return ValueSpec([p.IDENT] + p.value_spec.names, p.value_spec.type, values)
-        else:
-            _type = None
-            if hasattr(p, 'array_type'):
-                _type = p.array_type
-            elif hasattr(p, '_type'):
-                _type = p._type
-            return ValueSpec([p.IDENT], _type, values)
+        pass
 
     @_(
         'LBRACK expr RBRACK _type',
@@ -806,14 +624,13 @@ class GoParser(Parser):
         'LBRACK RBRACK array_type',
     )
     def array_type(self, p):
-        _len = p.expr if hasattr(p, 'expr') else ''
-        return ArrayType(_len, p[-1])
+        pass
 
     @_(
         'expr LBRACK expr RBRACK'
     )
     def expr(self, p):
-        return IndexExpr(p.expr0, p.expr1)
+        pass
 
     @_(
         'expr LBRACK COLON expr RBRACK',
@@ -822,19 +639,11 @@ class GoParser(Parser):
         'expr LBRACK expr COLON expr COLON expr RBRACK'
     )
     def expr(self, p):
-        if len(p) == 5:
-            if p[2] == GoLexer.COLON:
-                return SliceExpr(p.expr0, None, p.expr1, None, False)
-            else:
-                return SliceExpr(p.expr0, p.expr1, None, None, False)
-        if hasattr(p, 'expr3'):
-            return SliceExpr(p.expr0, p.expr1, p.expr2, p.expr3, True)
-        else:
-            return SliceExpr(p.expr0, p.expr1, p.expr2, None, False)
+        pass
 
     @_('map_type')
     def expr(self, p):
-        return p.map_type
+        pass
 
     @_(
         'MAP LBRACK expr RBRACK expr',
@@ -842,13 +651,13 @@ class GoParser(Parser):
         'MAP LBRACK _type RBRACK interface_type',
     )
     def map_type(self, p):
-        return MapType(p[2], p[4])
+        pass
 
     @_(
         'INTERFACE LBRACE field_list RBRACE'
     )
     def interface_type(sef, p):
-        return InterfaceType(p.field_list, False)
+        pass
 
     @_(
         'expr COLON expr',
@@ -857,10 +666,7 @@ class GoParser(Parser):
         'expr COLON expr COMMA NEWLINE key_value_list',
     )
     def key_value_list(self, p):
-        if hasattr(p, 'key_value_list'):
-            return [KeyValueExpr(p.expr0, p.expr1)] + p.key_value_list
-        else:
-            return [KeyValueExpr(p.expr0, p.expr1)]
+        pass
 
     @_(
         'map_type LBRACE key_value_list RBRACE',
@@ -868,10 +674,7 @@ class GoParser(Parser):
         'map_type LBRACE RBRACE',
     )
     def expr(self, p):
-        expr = []
-        if hasattr(p, 'key_value_list'):
-            expr = p.key_value_list if isinstance(p.key_value_list, list) else [p.key_value_list]
-        return CompositeLit(p.map_type, expr, False)
+        pass
 
     @_(
         'array_type LBRACE expr RBRACE',
@@ -881,16 +684,13 @@ class GoParser(Parser):
         'array_type LBRACE RBRACE',
     )
     def expr(self, p):
-        expr = []
-        if hasattr(p, 'expr'):
-            expr = p.expr if isinstance(p.expr, list) else [p.expr]
-        return CompositeLit(p.array_type, expr, False)
+        pass
 
     @_(
         'array_type'
     )
     def expr(self, p):
-        return p.array_type
+        pass
 
     @_(
         'expr LAND expr',
@@ -915,7 +715,7 @@ class GoParser(Parser):
         'expr GTR expr'
     )
     def expr(self, p):
-        return BinaryExpr(p.expr0, p[1], p.expr1)
+        pass
 
     @_(
         'SUB expr %prec USUB',
@@ -924,7 +724,7 @@ class GoParser(Parser):
         'AND expr %prec UADD',
     )
     def expr(self, p):
-        return UnaryExpr(p[0], p.expr)
+        pass
 
     @_(
         'INC expr',
@@ -933,63 +733,61 @@ class GoParser(Parser):
         'expr DEC'
     )
     def expr(self, p):
-        op = p.INC if hasattr(p, 'INC') else p.DEC
-        right = True if p[1] in ('++', '--') else False
-        return UnaryExpr(op, p.expr, right=right)
+        pass
 
     @_('LPAREN expr RPAREN')
     def expr(self, p):
-        return ParenExpr(p.expr)
+        pass
 
     @_('IMAG_LITERAL')
     def expr(self, p):
-        return BasicLit(Token.IMAG, p.IMAG_LITERAL)
+        pass
 
     @_('FLOAT_LITERAL')
     def expr(self, p):
-        return BasicLit(Token.FLOAT, p.FLOAT_LITERAL)
+        pass
 
     @_('INT_LITERAL')
     def expr(self, p):
-        return BasicLit(Token.INT, p.INT_LITERAL)
+        pass
 
     @_('CHAR_LITERAL')
     def expr(self, p):
-        return BasicLit(Token.CHAR, p.CHAR_LITERAL[1:-1])
+        pass
 
     @_('STRING_LITERAL')
     def expr(self, p):
-        return BasicLit(Token.STRING, p.STRING_LITERAL[1:-1])
+        pass
 
     @_('TRUE')
     def expr(self, p):
-        return BasicLit(Token.TRUE, None)
+        pass
 
     @_('FALSE')
     def expr(self, p):
-        return BasicLit(Token.FALSE, None)
+        pass
 
     @_(
         'expr COMMA expr',
         'expr COMMA NEWLINE expr'
     )
     def expr(self, p):
-        return [p.expr0] + list(flatten(p.expr1))
+        pass
 
     @_(
         'expr COMMA',
         'expr COMMA NEWLINE'
     )
     def expr(self, p):
-        return p.expr
+        pass
 
     @_('MUL IDENT')
     def expr(self, p):
-        return StarExpr(Ident(p.IDENT))
+        pass
 
     @_('IDENT')
     def expr(self, p):
-        return Ident(p.IDENT)
+        pass
 
 
 lexer = GoLexer()
